@@ -1,0 +1,106 @@
+<style>
+  :root {
+    --turquesa: #008b8b;
+    --dorado: #d4af37;
+    --negro: #1a1a1a;
+    --gris-suave: #f8f9fa;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #eceff1;
+    color: var(--negro);
+  }
+
+  /* Header */
+  .header-app {
+    background: linear-gradient(135deg, var(--negro) 0%, #333 100%);
+    color: white;
+    padding: 2rem 0;
+    border-bottom: 5px solid var(--dorado);
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .logo-img {
+    max-width: 120px;
+    filter: drop-shadow(0px 4px 8px rgba(0,0,0,0.5));
+    margin-bottom: 1rem;
+  }
+
+  /* Card de Búsqueda */
+  .search-card {
+    background: white;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    margin-top: -3rem;
+  }
+
+  .btn-search {
+    background-color: var(--turquesa);
+    color: white;
+    border: none;
+    font-weight: 500;
+    transition: all 0.3s;
+  }
+
+  .btn-search:hover {
+    background-color: #006b6b;
+    transform: translateY(-2px);
+    color: white;
+  }
+
+  /* Reporte */
+  .report-container {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    margin-top: 2rem;
+    border-left: 8px solid var(--turquesa);
+  }
+
+  .bimestre-badge {
+    background-color: var(--negro);
+    color: var(--dorado);
+    display: inline-block;
+    padding: 0.5rem 1.5rem;
+    border-radius: 50px;
+    font-weight: 600;
+    margin: 1.5rem 0 1rem 0;
+    font-size: 0.9rem;
+  }
+
+  .table-modern {
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 0.85rem;
+  }
+
+  .table-modern thead {
+    background-color: var(--turquesa);
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .nota-bold {
+    font-weight: 700;
+    color: var(--negro);
+  }
+
+  /* Botón Flotante */
+  #download-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: none;
+  }
+
+  .loader {
+    display: none;
+    text-align: center;
+    margin: 20px 0;
+  }
+</style>

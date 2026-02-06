@@ -1,0 +1,36 @@
+
+# Clasp - NO subir credenciales
+.clasp.json
+.clasprc.json
+
+# Node modules
+node_modules/
+package-lock.json
+package.json
+
+# Sistema Operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Temporales
+*.tmp
+*.bak
+*.backup
+~$*
+
+# Environment
+.env
+.env.local

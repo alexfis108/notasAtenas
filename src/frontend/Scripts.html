@@ -1,0 +1,164 @@
+<script>
+/**
+ * Valida formato de DNI peruano
+ */
+function validarDNI(dni) {
+  return /^\d{8}$/.test(dni);
+}
+
+/**
+ * Busca estudiante por DNI
+ */
+function buscar() {
+  const dni = document.getElementById('dniInput').value.trim();
+  
+  if (!validarDNI(dni)) {
+    alert("Por favor, ingrese un DNI válido de 8 dígitos.");
+    return;
+  }
+
+  mostrarCargando(true);
+  document.getElementById('resultado').innerHTML = "";
+  document.getElementById('download-btn').style.display = 'none';
+
+  google.script.run
+    .withSuccessHandler(mostrarReporte)
+    .withFailureHandler(manejarError)
+    .consultarNotas(dni);
+}
+
+/**
+ * Muestra/oculta indicador de carga
+ */
+function mostrarCargando(mostrar) {
+  document.getElementById('loader').style.display = mostrar ? 'block' : 'none';
+  document.getElementById('btnBuscar').disabled = mostrar;
+}
+
+/**
+ * Renderiza el reporte de notas
+ */
+function mostrarReporte(res) {
+  mostrarCargando(false);
+  const container = document.getElementById('resultado');
+  
+  if (res.error) {
+    container.innerHTML = `
+      <div class="text-center p-5 bg-white rounded-4 shadow-sm">
+        <i class="fa-solid fa-circle-exclamation text-danger fa-3x mb-3"></i>
+        <h5 class="text-dark">${res.error}</h5>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('download-btn').style.display = 'block';
+
+  let html = `
+    <div id="capture-area" class="report-container shadow-lg">
+      <div class="row align-items-center mb-4">
+        <div class="col-8">
+          <h2 class="h4 fw-bold text-dark mb-1">
+            <i class="fa-solid fa-user-graduate me-2 text-teal"></i> 
+            ${res.estudiante.nombreCompleto}
+          </h2>
+          <span class="badge bg-light text-dark border me-2">DNI: ${res.estudiante.dni}</span>
+          <span class="badge bg-light text-dark border">GRADO: ${res.estudiante.grado}°</span>
+          <span class="badge bg-warning text-dark border ms-2">
+            ${res.nivel === 'P' ? 'PRIMARIA' : 'SECUNDARIA'}
+          </span>
+        </div>
+        <div class="col-4 text-end" id="qrcode"></div>
+      </div>
+      <hr>`;
+
+  const bimestres = Object.keys(res.reporte).sort();
+  
+  bimestres.forEach(bim => {
+    html += generarTablaBimestre(bim, res.reporte[bim], res.nivel);
+  });
+
+  html += `
+    <div class="mt-4 text-center text-muted small">
+      <p>Este documento es una consulta informativa de rendimiento académico.</p>
+    </div>
+  </div>`;
+
+  container.innerHTML = html;
+  
+  // Generar QR
+  new QRCode(document.getElementById("qrcode"), {
+    text: "VERIFICADO-" + res.estudiante.dni,
+    width: 60,
+    height: 60
+  });
+}
+
+/**
+ * Genera HTML para tabla de un bimestre
+ */
+function generarTablaBimestre(bimestre, cursos, nivel) {
+  let html = `
+    <div class="bimestre-badge">
+      <i class="fa-solid fa-calendar-check me-2"></i>BIMESTRE ${bimestre}
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover table-modern align-middle border">
+        <thead class="text-center">
+          <tr>
+            <th class="text-start" style="width: 250px;">Curso</th>
+            <th>Tar</th><th>Ora</th><th>Par</th><th>Cua</th>`;
+  
+  if (nivel === 'S') {
+    html += '<th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>S5</th><th>S6</th><th>S7</th><th>Men</th><th>Exp</th><th>Bim</th>';
+  } else {
+    html += '<th>Q1</th><th>Q2</th><th>Men</th><th>Exp</th><th>Bim</th>';
+  }
+  
+  html += `
+          </tr>
+        </thead>
+        <tbody class="text-center">`;
+
+  cursos.forEach(fila => {
+    html += `<tr><td class="text-start fw-medium">${fila.curso}</td>`;
+    fila.notas.forEach((nota, index) => {
+      const isLast = index === fila.notas.length - 1;
+      const valor = (nota !== "-" && !isNaN(nota)) ? Math.round(nota) : nota;
+      html += `<td class="${isLast ? 'nota-bold bg-light' : ''}">${valor}</td>`;
+    });
+    html += `</tr>`;
+  });
+  
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+/**
+ * Maneja errores de ejecución
+ */
+function manejarError(error) {
+  mostrarCargando(false);
+  console.error('Error:', error);
+  alert("Error al consultar: " + error.message);
+}
+
+/**
+ * Descarga reporte como imagen
+ */
+function descargarReporte() {
+  const area = document.getElementById('capture-area');
+  html2canvas(area, { scale: 2 }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'Reporte_Notas.png';
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+}
+
+// Permitir búsqueda con Enter
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('dniInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') buscar();
+  });
+});
+</script>
