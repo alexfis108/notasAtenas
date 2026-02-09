@@ -36,7 +36,7 @@ function mostrarCargando(mostrar) {
 }
 
 /**
- * Renderiza el reporte de notas
+ * Renderiza el reporte de notas con acordeón por bimestre
  */
 function mostrarReporte(res) {
   mostrarCargando(false);
@@ -69,43 +69,84 @@ function mostrarReporte(res) {
         </div>
         <div class="col-4 text-end" id="qrcode"></div>
       </div>
-      <hr>`;
+      <hr>
+      
+      <!-- Acordeón de Bimestres -->
+      <div class="accordion" id="accordionBimestres">`;
 
   const bimestres = Object.keys(res.reporte).sort();
   
-  bimestres.forEach(bim => {
-    html += generarTablaBimestre(bim, res.reporte[bim], res.nivel);
+  bimestres.forEach((bim, index) => {
+    html += generarAcordeonBimestre(bim, res.reporte[bim], res.nivel, index);
   });
 
   html += `
-    <div class="mt-4 text-center text-muted small">
-      <p>Este documento es una consulta informativa de rendimiento académico.</p>
-    </div>
-  </div>`;
+      </div>
+      <!-- Fin Acordeón -->
+      
+      <div class="mt-4 text-center text-muted small">
+        <p>Este documento es una consulta informativa de rendimiento académico.</p>
+      </div>
+    </div>`;
 
   container.innerHTML = html;
   
-  // Generar QR
+  // Generar QR con URL institucional
   new QRCode(document.getElementById("qrcode"), {
-    text: "VERIFICADO-" + res.estudiante.dni,
-    width: 60,
-    height: 60
+    text: "https://sites.google.com/view/atenashuancavelica",
+    width: 80,
+    height: 80,
+    colorDark: "#008b8b",
+    colorLight: "#ffffff"
   });
 }
 
 /**
- * Genera HTML para tabla de un bimestre
+ * Genera HTML para acordeón de un bimestre
+ */
+function generarAcordeonBimestre(bimestre, cursos, nivel, index) {
+  const isFirstOpen = index === 0; // Primer bimestre abierto por defecto
+  const collapseId = `collapse${bimestre}`;
+  const headingId = `heading${bimestre}`;
+  
+  let html = `
+    <div class="accordion-item border rounded-3 mb-3 shadow-sm">
+      <h2 class="accordion-header" id="${headingId}">
+        <button class="accordion-button ${isFirstOpen ? '' : 'collapsed'} fw-bold" 
+                type="button" 
+                data-bs-toggle="collapse" 
+                data-bs-target="#${collapseId}" 
+                aria-expanded="${isFirstOpen ? 'true' : 'false'}" 
+                aria-controls="${collapseId}"
+                style="background-color: ${isFirstOpen ? '#008b8b' : '#f8f9fa'}; color: ${isFirstOpen ? 'white' : '#333'};">
+          <i class="fa-solid fa-calendar-check me-2"></i>
+          <span>BIMESTRE ${bimestre}</span>
+          <span class="badge bg-light text-dark ms-auto me-2">${cursos.length} cursos</span>
+        </button>
+      </h2>
+      <div id="${collapseId}" 
+           class="accordion-collapse collapse ${isFirstOpen ? 'show' : ''}" 
+           aria-labelledby="${headingId}" 
+           data-bs-parent="#accordionBimestres">
+        <div class="accordion-body p-0">
+          ${generarTablaBimestre(bimestre, cursos, nivel)}
+        </div>
+      </div>
+    </div>`;
+  
+  return html;
+}
+
+/**
+ * Genera HTML para tabla de un bimestre (dentro del acordeón)
  */
 function generarTablaBimestre(bimestre, cursos, nivel) {
   let html = `
-    <div class="bimestre-badge">
-      <i class="fa-solid fa-calendar-check me-2"></i>BIMESTRE ${bimestre}
-    </div>
     <div class="table-responsive">
-      <table class="table table-hover table-modern align-middle border">
-        <thead class="text-center">
+      <table class="table table-hover table-modern align-middle mb-0">
+        <thead class="text-center" style="background-color: #f8f9fa;">
           <tr>
-            <th class="text-start" style="width: 250px;">Curso</th>
+            <th class="text-start ps-3" style="width: 250px;">Curso</th>
             <th>Tar</th><th>Ora</th><th>Par</th><th>Cua</th>`;
   
   if (nivel === 'S') {
@@ -120,11 +161,24 @@ function generarTablaBimestre(bimestre, cursos, nivel) {
         <tbody class="text-center">`;
 
   cursos.forEach(fila => {
-    html += `<tr><td class="text-start fw-medium">${fila.curso}</td>`;
+    html += `<tr><td class="text-start ps-3 fw-medium">${fila.curso}</td>`;
     fila.notas.forEach((nota, index) => {
       const isLast = index === fila.notas.length - 1;
       const valor = (nota !== "-" && !isNaN(nota)) ? Math.round(nota) : nota;
-      html += `<td class="${isLast ? 'nota-bold bg-light' : ''}">${valor}</td>`;
+      
+      // Aplicar color al promedio final (última columna)
+      let badgeClass = '';
+      if (isLast && valor !== "-" && !isNaN(valor)) {
+        const notaNum = parseInt(valor);
+        if (notaNum >= 18) badgeClass = 'badge bg-success';
+        else if (notaNum >= 14) badgeClass = 'badge bg-primary';
+        else if (notaNum >= 11) badgeClass = 'badge bg-warning text-dark';
+        else badgeClass = 'badge bg-danger';
+      }
+      
+      html += `<td class="${isLast ? 'nota-bold bg-light' : ''}">
+                 ${badgeClass ? `<span class="${badgeClass}">${valor}</span>` : valor}
+               </td>`;
     });
     html += `</tr>`;
   });
@@ -147,18 +201,45 @@ function manejarError(error) {
  */
 function descargarReporte() {
   const area = document.getElementById('capture-area');
-  html2canvas(area, { scale: 2 }).then(canvas => {
-    const link = document.createElement('a');
-    link.download = 'Reporte_Notas.png';
-    link.href = canvas.toDataURL();
-    link.click();
+  
+  // Expandir todos los acordeones antes de capturar
+  const collapses = area.querySelectorAll('.accordion-collapse');
+  collapses.forEach(collapse => {
+    collapse.classList.add('show');
   });
+  
+  // Esperar a que se expandan completamente
+  setTimeout(() => {
+    html2canvas(area, { 
+      scale: 2,
+      logging: false,
+      useCORS: true,
+      backgroundColor: '#ffffff'
+    }).then(canvas => {
+      const link = document.createElement('a');
+      const nombreArchivo = `Reporte_Notas_${document.querySelector('.badge').textContent.replace('DNI: ', '')}.png`;
+      link.download = nombreArchivo;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      
+      // Colapsar todos excepto el primero después de descargar
+      collapses.forEach((collapse, index) => {
+        if (index > 0) collapse.classList.remove('show');
+      });
+    }).catch(error => {
+      console.error('Error al generar imagen:', error);
+      alert('Error al descargar el reporte. Intente nuevamente.');
+    });
+  }, 500);
 }
 
 // Permitir búsqueda con Enter
 document.addEventListener('DOMContentLoaded', function() {
-  document.getElementById('dniInput').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') buscar();
-  });
+  const dniInput = document.getElementById('dniInput');
+  if (dniInput) {
+    dniInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') buscar();
+    });
+  }
 });
 </script>

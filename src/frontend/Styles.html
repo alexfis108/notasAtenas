@@ -103,4 +103,179 @@
     text-align: center;
     margin: 20px 0;
   }
+  /* ========================================
+   ESTILOS PARA ACORDEÓN DE BIMESTRES
+   ======================================== */
+
+/* Acordeón personalizado */
+.accordion-item {
+  border: 1px solid rgba(0, 139, 139, 0.2);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.accordion-button {
+  font-size: 1rem;
+  padding: 1rem 1.25rem;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: #008b8b !important;
+  color: white !important;
+  box-shadow: none;
+}
+
+.accordion-button:not(.collapsed)::after {
+  filter: brightness(0) invert(1);
+}
+
+.accordion-button:hover {
+  background-color: rgba(0, 139, 139, 0.1);
+}
+
+.accordion-button:not(.collapsed):hover {
+  background-color: #007070 !important;
+}
+
+.accordion-button:focus {
+  box-shadow: 0 0 0 0.25rem rgba(0, 139, 139, 0.25);
+  border-color: #008b8b;
+}
+
+.accordion-button::after {
+  transition: transform 0.3s ease;
+}
+
+/* Badge dentro del botón del acordeón */
+.accordion-button .badge {
+  font-size: 0.75rem;
+  padding: 0.35em 0.65em;
+  font-weight: 500;
+}
+
+/* Cuerpo del acordeón */
+.accordion-body {
+  padding: 0;
+}
+
+/* Tabla dentro del acordeón */
+.accordion-body .table {
+  margin-bottom: 0;
+}
+
+.accordion-body .table thead th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  padding: 0.75rem 0.5rem;
+  border-bottom: 2px solid #dee2e6;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.accordion-body .table tbody td {
+  padding: 0.75rem 0.5rem;
+  vertical-align: middle;
+  font-size: 0.9rem;
+}
+
+.accordion-body .table tbody tr:hover {
+  background-color: rgba(0, 139, 139, 0.05);
+}
+
+/* Columna de promedio final con fondo */
+.nota-bold {
+  font-weight: 600;
+  background-color: #f8f9fa !important;
+}
+
+/* Badges de promedio con colores */
+.badge.bg-success {
+  background-color: #28a745 !important;
+  font-size: 0.9rem;
+  padding: 0.4em 0.6em;
+}
+
+.badge.bg-primary {
+  background-color: #007bff !important;
+  font-size: 0.9rem;
+  padding: 0.4em 0.6em;
+}
+
+.badge.bg-warning {
+  background-color: #ffc107 !important;
+  font-size: 0.9rem;
+  padding: 0.4em 0.6em;
+}
+
+.badge.bg-danger {
+  background-color: #dc3545 !important;
+  font-size: 0.9rem;
+  padding: 0.4em 0.6em;
+}
+
+/* Animación suave del colapso */
+.accordion-collapse {
+  transition: height 0.35s ease;
+}
+
+/* QR Code más grande y centrado */
+#qrcode {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+#qrcode img {
+  border: 2px solid #008b8b;
+  border-radius: 8px;
+  padding: 5px;
+  background: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .accordion-button {
+    font-size: 0.9rem;
+    padding: 0.875rem 1rem;
+  }
+  
+  .accordion-button .badge {
+    font-size: 0.65rem;
+  }
+  
+  .accordion-body .table {
+    font-size: 0.8rem;
+  }
+  
+  .accordion-body .table thead th,
+  .accordion-body .table tbody td {
+    padding: 0.5rem 0.25rem;
+  }
+  
+  .badge.bg-success,
+  .badge.bg-primary,
+  .badge.bg-warning,
+  .badge.bg-danger {
+    font-size: 0.75rem;
+    padding: 0.3em 0.5em;
+  }
+}
+
+/* Ajuste para impresión/descarga */
+@media print {
+  .accordion-collapse {
+    display: block !important;
+    height: auto !important;
+  }
+  
+  .accordion-button {
+    background-color: #008b8b !important;
+    color: white !important;
+  }
+}
 </style>
