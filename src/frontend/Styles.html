@@ -278,4 +278,210 @@
     color: white !important;
   }
 }
+/* ========================================
+   LEYENDA DE SIGLAS
+   ======================================== */
+
+.leyenda-siglas {
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border: 1px solid rgba(0, 139, 139, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.leyenda-siglas h6 {
+  margin-bottom: 1rem;
+  color: #008b8b;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.leyenda-siglas .fw-bold.text-muted {
+  font-size: 0.85rem;
+  min-width: 35px;
+}
+
+.leyenda-siglas .badge {
+  font-size: 0.7rem;
+  padding: 0.4em 0.7em;
+  font-weight: 500;
+  border-radius: 12px;
+}
+
+.leyenda-siglas .badge.bg-info {
+  background-color: #17a2b8 !important;
+}
+
+.leyenda-siglas .badge.bg-primary {
+  background-color: #007bff !important;
+}
+
+.leyenda-siglas .badge.bg-success {
+  background-color: #28a745 !important;
+}
+
+.leyenda-siglas .badge.bg-warning {
+  background-color: #ffc107 !important;
+  color: #000 !important;
+}
+
+.leyenda-siglas .badge.bg-secondary {
+  background-color: #6c757d !important;
+}
+
+.leyenda-siglas .badge.bg-dark {
+  background-color: #343a40 !important;
+}
+
+.leyenda-siglas .badge.bg-danger {
+  background-color: #dc3545 !important;
+}
+
+/* Separador inferior */
+.leyenda-siglas .border-top {
+  border-top: 1px solid rgba(0, 139, 139, 0.2) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .leyenda-siglas {
+    margin: 0 -1rem;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+  
+  .leyenda-siglas h6 {
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .leyenda-siglas .fw-bold.text-muted {
+    font-size: 0.8rem;
+    min-width: 30px;
+  }
+  
+  .leyenda-siglas .badge {
+    font-size: 0.65rem;
+    padding: 0.3em 0.5em;
+  }
+}
+
+/* Para impresión */
+@media print {
+  .leyenda-siglas {
+    background: #f8f9fa !important;
+    border: 1px solid #dee2e6 !important;
+  }
+}
+/* ========================================
+   COLOREO CONDICIONAL DE NOTAS (TODAS LAS COLUMNAS)
+   ======================================== */
+
+/* Nota ROJA (≤ 10) - Solo texto */
+.nota-roja {
+  color: #FF0000 !important;
+  font-weight: 600 !important;
+}
+
+/* Nota AZUL (> 10) - Solo texto */
+.nota-azul {
+  color: #0000FF !important;
+  font-weight: 600 !important;
+}
+
+/* Celda vacía o guión */
+.nota-vacia {
+  color: #6c757d;
+  font-style: italic;
+}
+
+/* Hover en filas (mejora visual sutil) */
+.table tbody tr:hover .nota-roja {
+  text-shadow: 0 0 4px rgba(255, 0, 0, 0.6);
+  transition: all 0.2s ease;
+}
+
+.table tbody tr:hover .nota-azul {
+  text-shadow: 0 0 4px rgba(0, 0, 255, 0.6);
+  transition: all 0.2s ease;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nota-roja,
+  .nota-azul {
+    font-size: 0.85rem;
+  }
+}
+
+/* Para impresión */
+@media print {
+  .nota-roja {
+    color: #FF0000 !important;
+  }
+  
+  .nota-azul {
+    color: #0000FF !important;
+  }
+}
+
+/* ========================================
+   OPTIMIZACIONES MÓVILES
+   ======================================== */
+
+/* Evitar zoom en inputs */
+input[type="number"], input[type="text"] {
+  font-size: 16px;
+}
+
+/* Botones más grandes en móviles */
+@media (max-width: 576px) {
+  .btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+  }
+  
+  #dniInput {
+    font-size: 18px;
+    padding: 0.75rem 1rem;
+  }
+  
+  .accordion-button {
+    padding: 1rem;
+    font-size: 1rem;
+  }
+  
+  h2 {
+    font-size: 1.25rem;
+  }
+}
+
+/* Ocultar elementos no esenciales en móviles */
+@media (max-width: 480px) {
+  .leyenda-siglas .row > div {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Fix para scroll horizontal en tablas móviles */
+.table-responsive {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Prevenir selección de texto accidental */
+body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+input, textarea {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
 </style>

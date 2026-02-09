@@ -53,7 +53,7 @@ function mostrarReporte(res) {
 
   document.getElementById('download-btn').style.display = 'block';
 
-  let html = `
+   let html = `
     <div id="capture-area" class="report-container shadow-lg">
       <div class="row align-items-center mb-4">
         <div class="col-8">
@@ -69,10 +69,65 @@ function mostrarReporte(res) {
         </div>
         <div class="col-4 text-end" id="qrcode"></div>
       </div>
+      
+      <!-- NUEVA LEYENDA DE SIGLAS -->
+      <div class="leyenda-siglas mb-4 p-3 bg-light rounded-3 border">
+        <h6 class="fw-bold text-dark mb-3">
+          <i class="fa-solid fa-info-circle me-2 text-info"></i>
+          <span class="text-decoration-underline">Leyenda de Notas</span>
+        </h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center mb-2">
+              <span class="me-3 fw-bold text-muted">TAR:</span>
+              <span class="badge bg-info text-white me-3">Notas de Tareas</span>
+            </div>
+            <div class="d-flex align-items-center mb-2">
+              <span class="me-3 fw-bold text-muted">ORA:</span>
+              <span class="badge bg-primary text-white me-3">Nota Oral</span>
+            </div>
+            <div class="d-flex align-items-center mb-2">
+              <span class="me-3 fw-bold text-muted">PAR:</span>
+              <span class="badge bg-success text-white me-3">Participación en clase</span>
+            </div>
+            <div class="d-flex align-items-center mb-2">
+              <span class="me-3 fw-bold text-muted">CUA:</span>
+              <span class="badge bg-warning text-dark me-3">Nota de cuaderno</span>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="d-flex align-items-center mb-2">
+              <span class="me-3 fw-bold text-muted">S1-S7:</span>
+              <span class="badge bg-secondary text-white me-3">Examen Semanal 1-7</span>
+            </div>
+            <div class="d-flex align-items-center mb-2">
+              <span class="me-3 fw-bold text-muted">Q1-Q2:</span>
+              <span class="badge bg-secondary text-white me-3">Examen Quincenal 1-2</span>
+            </div>
+            <div class="d-flex align-items-center mb-2">
+              <span class="me-3 fw-bold text-muted">MEN:</span>
+              <span class="badge bg-dark text-white me-3">Nota de Examen Mensual</span>
+            </div>
+            <div class="d-flex align-items-center">
+              <span class="me-3 fw-bold text-muted">EXP:</span>
+              <span class="badge bg-danger text-white me-3">Nota de Exposición</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 pt-2 border-top">
+          <small class="text-muted">
+            <i class="fa-solid fa-circle-info me-1"></i>
+            BIM: Nota de Examen Bimestral
+          </small>
+        </div>
+      </div>
+      <!-- FIN LEYENDA DE SIGLAS -->
+      
       <hr>
       
       <!-- Acordeón de Bimestres -->
       <div class="accordion" id="accordionBimestres">`;
+
 
   const bimestres = Object.keys(res.reporte).sort();
   
@@ -140,6 +195,12 @@ function generarAcordeonBimestre(bimestre, cursos, nivel, index) {
 /**
  * Genera HTML para tabla de un bimestre (dentro del acordeón)
  */
+/**
+ * Genera HTML para tabla de un bimestre (dentro del acordeón)
+ */
+/**
+ * Genera HTML para tabla de un bimestre (con coloreo en TODAS las columnas)
+ */
 function generarTablaBimestre(bimestre, cursos, nivel) {
   let html = `
     <div class="table-responsive">
@@ -162,30 +223,29 @@ function generarTablaBimestre(bimestre, cursos, nivel) {
 
   cursos.forEach(fila => {
     html += `<tr><td class="text-start ps-3 fw-medium">${fila.curso}</td>`;
+    
     fila.notas.forEach((nota, index) => {
-      const isLast = index === fila.notas.length - 1;
-      const valor = (nota !== "-" && !isNaN(nota)) ? Math.round(nota) : nota;
-      
-      // Aplicar color al promedio final (última columna)
-      let badgeClass = '';
-      if (isLast && valor !== "-" && !isNaN(valor)) {
-        const notaNum = parseInt(valor);
-        if (notaNum >= 18) badgeClass = 'badge bg-success';
-        else if (notaNum >= 14) badgeClass = 'badge bg-primary';
-        else if (notaNum >= 11) badgeClass = 'badge bg-warning text-dark';
-        else badgeClass = 'badge bg-danger';
+      if (nota !== "-" && !isNaN(nota)) {
+        const notaNum = Math.round(parseInt(nota));
+        
+        // TODAS las notas: Rojo ≤10, Azul >10 (incluyendo BIM)
+        const colorClass = notaNum <= 10 ? 'nota-roja' : 'nota-azul';
+        html += `<td class="${colorClass} fw-semibold">${notaNum}</td>`;
+        
+      } else {
+        // Celdas vacías o guiones
+        html += `<td class="nota-vacia">${nota}</td>`;
       }
-      
-      html += `<td class="${isLast ? 'nota-bold bg-light' : ''}">
-                 ${badgeClass ? `<span class="${badgeClass}">${valor}</span>` : valor}
-               </td>`;
     });
+    
     html += `</tr>`;
   });
   
   html += `</tbody></table></div>`;
   return html;
 }
+
+
 
 /**
  * Maneja errores de ejecución

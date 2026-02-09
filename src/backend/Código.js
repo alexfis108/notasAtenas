@@ -22,13 +22,24 @@ const CONFIG = {
  * Punto de entrada de la aplicación web
  * @return {HtmlOutput} Página HTML renderizada
  */
+/**
+ * Punto de entrada de la aplicación web
+ */
 function doGet() {
-  return HtmlService.createTemplateFromFile('frontend/Index')
-    .evaluate()
-    .setTitle('Consulta de Notas')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+try {
+    return HtmlService.createTemplateFromFile('frontend/Index')
+      .evaluate()
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+      .setTitle('Consulta de Notas - Atenas');
+  } catch (error) {
+    console.error('Error en doGet:', error);
+    return HtmlService.createHtmlOutput(`
+      <h1>Error</h1>
+      <p>No se pudo cargar la aplicación: ${error.message}</p>
+    `);
+  }
 }
+
 
 /**
  * Incluye archivos HTML/CSS/JS en el template
@@ -36,7 +47,7 @@ function doGet() {
  * @return {string} Contenido del archivo
  */
 function include(filename) {
-  return HtmlService.createHtmlOutputFromFile('frontend/' + filename).getContent();
+  return HtmlService.createHtmlOutputFromFile(filename).getContent();
 }
 
 /**
